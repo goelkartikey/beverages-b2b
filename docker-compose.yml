@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+
+  # ─── MySQL Database ──────────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: beverages_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: beverages_db
+      MYSQL_ROOT_PASSWORD: rootpassword
+    ports:
+      - "3307:3306"      # 3307 on your PC → 3306 inside container
+                         # avoids conflict with your local MySQL
+    volumes:
+      - mysql_data:/var/lib/mysql    # data persists even if container restarts
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ─── Spring Boot Application ─────────────────────────────────
+  app:
+    build: .                         # builds from our Dockerfile
+    container_name: beverages_app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # Override application.properties with container values
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/beverages_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: rootpassword
+      JWT_SECRET: kunal-trading-beverages-super-secret-key-2024
+      JWT_EXPIRATION: 86400000
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      db:
+        condition: service_healthy   # wait until MySQL is ready
+
+# ─── Volumes ─────────────────────────────────────────────────
+volumes:
+  mysql_data:

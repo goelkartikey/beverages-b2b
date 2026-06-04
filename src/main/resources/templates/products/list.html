@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Products — Kunal Trading</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #f0f2f5; }
+
+        .page-header {
+            background: linear-gradient(135deg, #1a1a2e, #0f3460);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 32px;
+        }
+
+        .filter-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.06);
+            margin-bottom: 28px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.06);
+            transition: all 0.3s;
+            height: 100%;
+            border: none;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+        }
+
+        .product-image {
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            background: linear-gradient(135deg, #f5f7fa, #e8ecf0);
+        }
+
+        .product-body { padding: 20px; }
+
+        .category-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-JUICE        { background:#fff3cd; color:#856404; }
+        .badge-WATER        { background:#cff4fc; color:#055160; }
+        .badge-SODA         { background:#d1e7dd; color:#0a3622; }
+        .badge-ENERGY_DRINK { background:#f8d7da; color:#842029; }
+        .badge-DAIRY        { background:#e2d9f3; color:#432874; }
+        .badge-OTHER        { background:#e2e3e5; color:#41464b; }
+
+        .price { font-size: 1.3rem; font-weight: 700; color: #0f3460; }
+
+        .stock-badge {
+            font-size: 0.78rem;
+            color: #198754;
+            font-weight: 600;
+        }
+
+        .btn-add-cart {
+            background: linear-gradient(135deg, #e94560, #c73652);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn-add-cart:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(233,69,96,0.4);
+            color: white;
+        }
+
+        .btn-view {
+            border-radius: 50px;
+            font-size: 0.85rem;
+            padding: 8px 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h2 class="fw-bold mb-1">🧃 Our Products</h2>
+        <p class="mb-0 opacity-75">Wholesale prices on all beverages</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <form th:action="@{/products}" method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-bold text-muted">SEARCH</label>
+                <input type="text" name="keyword" class="form-control"
+                       placeholder="Search products..." th:value="${keyword}"/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">CATEGORY</label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat}" th:text="${cat}"
+                            th:selected="${cat == selectedCategory}"/>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn w-100 fw-bold"
+                        style="background:#0f3460; color:white; border-radius:8px;">
+                    Filter
+                </button>
+            </div>
+            <div class="col-md-1">
+                <a href="/products" class="btn btn-outline-secondary w-100" style="border-radius:8px;">
+                    Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="row g-4">
+        <div class="col-md-4 col-lg-3" th:each="product : ${products}">
+            <div class="product-card card">
+                <!-- Emoji image based on category -->
+                <div class="product-image">
+                    <span th:switch="${product.category.name()}">
+                        <span th:case="'JUICE'">🥤</span>
+                        <span th:case="'WATER'">💧</span>
+                        <span th:case="'SODA'">🥫</span>
+                        <span th:case="'ENERGY_DRINK'">⚡</span>
+                        <span th:case="'DAIRY'">🥛</span>
+                        <span th:case="*">🧃</span>
+                    </span>
+                </div>
+                <div class="product-body">
+                    <span class="category-badge"
+                          th:classappend="'badge-' + ${product.category.name()}"
+                          th:text="${product.category}">
+                    </span>
+                    <h6 class="fw-bold mt-2 mb-1" th:text="${product.name}"></h6>
+                    <p class="text-muted small mb-2" th:text="${product.description}"></p>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="price">₹<span th:text="${product.pricePerUnit}"></span></span>
+                        <span class="stock-badge">📦 <span th:text="${product.stockQuantity}"></span> units</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a th:href="@{/products/{id}(id=${product.id})}"
+                           class="btn btn-outline-secondary btn-sm btn-view flex-shrink-0">Details</a>
+                        <form action="/cart/add" method="post" class="flex-grow-1">
+                            <input type="hidden" name="productId" th:value="${product.id}"/>
+                            <input type="hidden" name="quantity" value="1"/>
+                            <button type="submit" class="btn-add-cart">🛒 Add to Cart</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12" th:if="${#lists.isEmpty(products)}">
+            <div class="text-center py-5">
+                <div style="font-size:4rem">🔍</div>
+                <h5 class="text-muted mt-3">No products found</h5>
+                <a href="/products" class="btn btn-outline-primary mt-2">Clear filters</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
