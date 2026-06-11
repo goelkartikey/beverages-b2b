@@ -27,7 +27,7 @@ public class OrderController {
         return "orders/checkout";
     }
 
-    // Place order
+    
     @PostMapping("/place")
     public String placeOrder(@Valid @ModelAttribute("orderRequest") PlaceOrderRequest request,
                              BindingResult bindingResult,
@@ -49,7 +49,7 @@ public class OrderController {
         }
     }
 
-    // Order confirmation / detail page
+    
     @GetMapping("/{id}")
     public String orderDetail(@PathVariable Long id,
                               @AuthenticationPrincipal User user,

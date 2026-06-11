@@ -14,7 +14,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 
-@Controller                     // Returns HTML views (not JSON)
+@Controller                     
 @RequiredArgsConstructor
 @RequestMapping("/products")
 @Tag(name = "Products", description = "Browse and search products")
@@ -22,7 +22,7 @@ public class ProductController {
 
     private final ProductService productService;
 
-    // GET /products — show all products
+    
     @GetMapping
     @Operation(summary = "List all products", description = "Supports keyword search and category filter")
     public String listProducts(
@@ -48,7 +48,7 @@ public class ProductController {
         return "products/list";  // → templates/products/list.html
     }
 
-    // GET /products/5 — show single product detail
+    
     @GetMapping("/{id}")
     @Operation(summary = "Get product details by ID")
     public String productDetail(@PathVariable Long id, Model model) {
